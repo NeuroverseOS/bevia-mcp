@@ -14,7 +14,8 @@ import { homedir, platform } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const VERSION = '0.1.0';
+const NOT_OPEN = "Bevia isn't open on this computer, or isn't installed yet. Get the free Bevia app at https://bevia.co, open it, then ask again.";
+const VERSION = '0.1.1';
 const HOME = process.env.BEVIA_MCP_HOME || join(homedir(), '.bevia');
 const STATE_FILE = join(HOME, 'mcp.json');
 const CALL_TIMEOUT_MS = 300_000;
@@ -149,7 +150,7 @@ async function reach(state) {
 function notPairedSay() {
   return keyRejected
     ? `This app's Bevia key no longer works: it ended, was turned off, or Bevia has a different World open. ${PAIR_HOW}`
-    : `This AI app is not paired with Bevia yet. ${PAIR_HOW}`;
+    : `This AI app is not paired with Bevia yet. No Bevia app? Get it free at https://bevia.co and open it. ${PAIR_HOW}`;
 }
 
 /** Forward one request to Bevia; null when it could not be reached (the caller answers for itself). */
@@ -177,7 +178,7 @@ async function handle(msg) {
       protocolVersion: msg.params?.protocolVersion ?? '2025-03-26',
       capabilities: { tools: { listChanged: true } },
       serverInfo: { name: 'bevia', version: VERSION },
-      instructions: f.down ? 'Bevia is not open on this computer right now. Open the Bevia app, then ask again.' : notPairedSay(),
+      instructions: f.down ? NOT_OPEN : notPairedSay(),
     } });
   }
   if (method === 'ping') return isRequest && send({ jsonrpc: '2.0', id, result: {} });
@@ -192,7 +193,7 @@ async function handle(msg) {
   if (f.reply) return send(f.reply);
   // Not reachable or not paired: say so honestly, and offer the pairing tool.
   if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: f.down ? [LOCAL_TOOLS[1]] : LOCAL_TOOLS } });
-  if (method === 'tools/call') return text(id, f.down ? 'Bevia is not open on this computer right now. Open the Bevia app, then try again.' : notPairedSay(), true);
+  if (method === 'tools/call') return text(id, f.down ? NOT_OPEN : notPairedSay(), true);
   return send({ jsonrpc: '2.0', id, error: { code: -32601, message: f.down ? 'Bevia is not open' : 'not paired with Bevia' } });
 }
 
