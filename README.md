@@ -1,121 +1,64 @@
-# Bevia MCP
+# @bevia/mcp
 
-**Query your Bevia map from any MCP-capable AI client.**
+Connect any AI app that speaks MCP to **Bevia on your computer**. Your AI asks your World and gets answers with
+sources. It never gets the whole World.
 
-[Bevia](https://bevia.co) observes continuity across the surfaces where
-your cognition lives — Claude, ChatGPT, Cursor, Windsurf, Obsidian,
-GitHub, Slack, and more — and compiles it into a navigable map of your
-thinking: territories, landmarks, contributors, and how they evolve
-over time.
+You need the free Bevia app from [bevia.co](https://bevia.co), open on the same computer.
 
-This MCP server is the **Reasoning surface** of that map. Connect it to
-your AI client and the client can answer questions like:
+## Add it to your AI app
 
-- *What have I been working on lately?* (`get_briefing`, recent moments)
-- *Which territories grew this week? What's new on the map?*
-- *Where did my notes contradict each other? What connected unexpectedly?*
-- *What do I know about X?* (recall across everything Bevia has seen)
-- *What's the working context I should inherit for this session?*
-  (`get_continuity_preamble`)
+Add an MCP server that runs:
 
-Works symmetrically with Claude (Desktop, Code, claude.ai), ChatGPT,
-Cursor, Windsurf, Codex, and any other MCP-capable client.
+```
+npx -y @bevia/mcp
+```
 
-## About this repository
-
-The Bevia MCP server is **remote** — it runs as part of the hosted
-Bevia service. This repository is its public home for MCP registries:
-the [`server.json`](./server.json) manifest plus these connection
-instructions. There is no server code to build or run here.
-
-For clients that prefer a local stdio server, the thin open-source
-proxy [`@neuroverse/bevia-mcp-server`](https://www.npmjs.com/package/@neuroverse/bevia-mcp-server)
-(MIT) forwards JSON-RPC verbatim to the remote endpoint with your token
-attached.
-
-## Connect
-
-Two facts, any client:
-
-- **MCP URL:** `https://bevia.co/api/mcp` (Streamable HTTP)
-- **Auth:** a Bevia token — generate one at
-  [bevia.co/access-keys](https://bevia.co/access-keys). The token is
-  shown once at creation; the database stores only its hash.
-
-### Remote (recommended)
-
-Clients with native remote-MCP support point straight at the URL:
-
-- **Claude Desktop / claude.ai** — Settings → Connectors → Add custom
-  connector → paste `https://bevia.co/api/mcp`. Browser clients
-  authenticate via OAuth automatically; desktop clients can use the
-  Bearer token.
-- **ChatGPT** — Settings → Connectors → Create → paste the MCP URL and
-  authenticate with your token.
-- **Cursor and other JSON-config clients:**
+For example, in an app that uses an `mcpServers` config file:
 
 ```json
 {
   "mcpServers": {
-    "bevia": {
-      "url": "https://bevia.co/api/mcp",
-      "headers": { "Authorization": "Bearer YOUR_BEVIA_TOKEN" }
-    }
+    "bevia": { "command": "npx", "args": ["-y", "@bevia/mcp"] }
   }
 }
 ```
 
-### Local stdio proxy
+(Some AI apps, like Claude Desktop, Cursor and LM Studio, can be connected from inside Bevia with one button, with
+no code. Use this package for any other app.)
 
-Anywhere only stdio is supported:
+## Pair it once
 
-```json
-{
-  "mcpServers": {
-    "bevia": {
-      "command": "npx",
-      "args": ["@neuroverse/bevia-mcp-server"],
-      "env": { "BEVIA_TOKEN": "YOUR_BEVIA_TOKEN" }
-    }
-  }
-}
+1. In Bevia, open **Settings → Out of Bevia → Connect an AI app**.
+2. Choose how long the key lasts (1, 7, 30 or 90 days) and what the app may do, then press **Show a code**.
+3. In your AI app, ask it to connect to Bevia. It calls `bevia_pair` and asks you for the **port** and **code** on the
+   card.
+
+Or pair from a terminal instead:
+
+```
+npx @bevia/mcp pair <port> <code>
 ```
 
-The proxy keeps no state, caches nothing, and logs nothing beyond fatal
-errors. New Bevia tools appear automatically — the remote endpoint owns
-the tool list.
+The code works once. The key is saved in `~/.bevia/mcp.json`, readable only by you.
 
-## What the tools expose
+## What your AI can do
 
-Reads over your own map: cartographic queries (territories grown, new
-territories, recent moments and concepts, recall, contradictions,
-notable connections, territory detail, contributor activity, recurring
-landmarks, emerged routes), synthesis reads (briefing, continuity
-preamble, entity dossiers, intelligence dynamics, cross-AI relays), and
-structural lists (projects, team entities).
+| Tool | What it does |
+|---|---|
+| `bevia_ask` | Asks your World a question. Answers come with their sources. |
+| `bevia_brief` | A short brief before starting work on something. |
+| `bevia_check` | Does your record back up a claim, or push back? |
+| `bevia_coach` | One question worth answering next. |
+| `bevia_keep` | Keeps a note, or a chat, in your World. |
+| `bevia_status` | Is Bevia open, and how far has reading got? |
 
-Access is scope-gated per token. Read scopes (`structural`,
-`operational`, `interpretive`) control how much behavioral
-characterization a token can pull. The one write-shaped tool,
-`ingest_session` (an agent contributing a transcript *into* your map),
-requires the `ingest` scope — **off by default** for every token, and
-every ingest call is logged to a transparency log you can audit.
+Bevia decides what each tool returns; this package only carries the messages.
 
-Your map stays yours: everything the tools read is also exportable, for
-free, at any time, from your Bevia account.
+## Good to know
 
-## Cost
+- It talks only to `127.0.0.1`, the Bevia app on your own computer. Nothing goes to a server of ours.
+- The key ends on the date you chose. Renew it, or turn it off, in **Settings → Keys**. When a key stops working, the
+  package says so and offers `bevia_pair` again.
+- Each World pairs its own apps. If Bevia has a different World open, pair again from that World.
 
-Connecting is free. Tool calls are metered against your Bevia plan
-budget — most reads are well under a cent; LLM-backed tools (briefing,
-drift detection) cost more. Insufficient-budget errors surface as MCP
-tool errors with `isError` set.
-
-## Issues
-
-Problems connecting? Open an issue here, or reach us via
-[bevia.co](https://bevia.co).
-
-## License
-
-The contents of this repository are MIT licensed. See [LICENSE](./LICENSE).
+MIT licensed.
