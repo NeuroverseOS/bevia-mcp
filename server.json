@@ -4,12 +4,12 @@
   "title": "Bevia",
   "description": "Your AI asks your Bevia World on your computer and gets answers with sources. Never the whole World.",
   "websiteUrl": "https://www.bevia.co",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@bevia/mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       }

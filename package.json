@@ -1,6 +1,6 @@
 {
   "name": "@bevia/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "co.bevia/bevia",
   "description": "Connect any MCP-capable AI app to the Bevia app on your computer. Pair once with a code; your AI asks your World and gets answers with sources.",
   "type": "module",

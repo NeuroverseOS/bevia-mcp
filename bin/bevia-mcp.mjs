@@ -5,7 +5,7 @@
 // computer's Bevia gave it. Bevia owns the tools and what they answer; this file owns only the connection.
 //
 // Pairing: in Bevia, Settings → Out of Bevia → Connect an AI app → Show a code. Then either let the AI app call the
-// `bevia_pair` tool with that port and code (it offers only that tool, and `bevia_status`, until paired), or run
+// `bevia_pair` tool with that port and code (every tool is listed from the start; until paired each answers with how to pair), or run
 // `npx @bevia/mcp pair <port> <code>` once in a terminal. The key is saved in ~/.bevia/mcp.json (BEVIA_MCP_HOME
 // overrides the folder). It talks only to 127.0.0.1. No dependencies.
 
@@ -15,7 +15,7 @@ import { join, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const NOT_OPEN = "Bevia isn't open on this computer, or isn't installed yet. Get the free Bevia app at https://bevia.co, open it, then ask again.";
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const HOME = process.env.BEVIA_MCP_HOME || join(homedir(), '.bevia');
 const STATE_FILE = join(HOME, 'mcp.json');
 const CALL_TIMEOUT_MS = 300_000;
@@ -122,6 +122,7 @@ const log = (s) => process.stderr.write(`[bevia] ${s}\n`);
 let clientName = null;
 let keyRejected = false;
 
+const CITE = 'Bevia answers from the person\'s own record: cite the source and date it gives for anything about them, and never present a guess as theirs.';
 const LOCAL_TOOLS = [
   {
     name: 'bevia_pair',
@@ -130,10 +131,44 @@ const LOCAL_TOOLS = [
   },
   {
     name: 'bevia_status',
-    description: 'Is Bevia reachable from this AI app, and is it paired?',
+    description: 'Is Bevia open, which World is it, and how far has reading got? Also says whether this AI app is paired.',
     inputSchema: { type: 'object', properties: {} },
   },
 ];
+// The tools Bevia itself answers, listed even before pairing or while Bevia is closed. Some AI apps read the tool
+// list once, when the chat starts, and never again, so a list that grew only after pairing would leave them with
+// pair and status alone. Until paired (or while Bevia is closed) each one answers with how to pair or open Bevia;
+// once paired, Bevia answers, and Bevia's own list (fuller descriptions) is what apps that do refresh receive.
+const STR = (description) => ({ type: 'string', description });
+const LIMIT = { type: 'number', description: 'How many understandings to return: about 8 by default, at most 20.' };
+const BEVIA_TOOLS = [
+  {
+    name: 'bevia_ask',
+    description: `What does my record say about this? Ask the person's record a question in plain words; Bevia returns the understandings that answer it, each with its source and date, and you write the answer. ${CITE}`,
+    inputSchema: { type: 'object', properties: { question: STR('The natural-language question.'), limit: LIMIT }, required: ['question'] },
+  },
+  {
+    name: 'bevia_brief',
+    description: `What should I know before starting work on this? Bevia returns what the person's record holds that bears on it, with sources. ${CITE}`,
+    inputSchema: { type: 'object', properties: { prompt: STR('What you are about to work on or discuss.'), limit: LIMIT }, required: ['prompt'] },
+  },
+  {
+    name: 'bevia_check',
+    description: `Does my record back this up, push back on it, or say nothing about it? ${CITE}`,
+    inputSchema: { type: 'object', properties: { claim: STR('The claim, plan or reasoning to check.'), limit: LIMIT }, required: ['claim'] },
+  },
+  {
+    name: 'bevia_coach',
+    description: `What is the one question worth answering next? Pass what the person said, verbatim. ${CITE}`,
+    inputSchema: { type: 'object', properties: { message: STR('What the person said, verbatim.') }, required: ['message'] },
+  },
+  {
+    name: 'bevia_keep',
+    description: 'Can you keep this in my record? Hand Bevia one entry (text) or the turns of this conversation to remember.',
+    inputSchema: { type: 'object', properties: { text: STR('One entry to remember.'), thread_id: STR('Stable id for this conversation (optional).'), source_platform: STR("Where this came from: your app's own name.") } },
+  },
+];
+const ALL_TOOLS = [...LOCAL_TOOLS, ...BEVIA_TOOLS];
 const text = (id, t, isError = false) => send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) } });
 
 /** Where to reach Bevia now: the saved port if it answers, else the open World's port. */
@@ -190,9 +225,15 @@ async function handle(msg) {
     return text(id, r.message, !r.ok);
   }
   const f = await forward(msg);
-  if (f.reply) return send(f.reply);
-  // Not reachable or not paired: say so honestly, and offer the pairing tool.
-  if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: f.down ? [LOCAL_TOOLS[1]] : LOCAL_TOOLS } });
+  if (f.reply) {
+    // Bevia's own list, with bevia_pair kept on it, so an app that reads the list once can still pair again later.
+    const tools = method === 'tools/list' ? f.reply?.result?.tools : null;
+    if (Array.isArray(tools) && !tools.some((t) => t?.name === 'bevia_pair')) f.reply.result.tools = [...tools, LOCAL_TOOLS[0]];
+    return send(f.reply);
+  }
+  // Not reachable or not paired: list every tool anyway (some apps never read the list again), and say so honestly
+  // when one is called.
+  if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: ALL_TOOLS } });
   if (method === 'tools/call') return text(id, f.down ? NOT_OPEN : notPairedSay(), true);
   return send({ jsonrpc: '2.0', id, error: { code: -32601, message: f.down ? 'Bevia is not open' : 'not paired with Bevia' } });
 }
