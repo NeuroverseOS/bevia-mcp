@@ -1,8 +1,8 @@
 {
   "name": "@bevia/mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpName": "co.bevia/bevia",
-  "description": "Connect any MCP-capable AI app to the Bevia app on your computer. Pair once with a code; your AI asks your World and gets answers with sources.",
+  "description": "Private AI memory for any MCP app: your AI asks the free Bevia app on your computer and gets answers that cite your own notes, documents and AI chats.",
   "type": "module",
   "bin": {
     "bevia-mcp": "./bin/bevia-mcp.mjs"
@@ -17,10 +17,21 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "bevia",
     "memory",
-    "local-first"
+    "ai-memory",
+    "second-brain",
+    "personal-knowledge",
+    "knowledge-base",
+    "notes",
+    "obsidian",
+    "local-first",
+    "privacy",
+    "rag",
+    "context",
+    "long-term-memory"
   ],
   "homepage": "https://bevia.co/build",
   "license": "MIT",
@@ -30,5 +41,12 @@
   },
   "scripts": {
     "prepublishOnly": "node ../../scripts/release-artifact-gate.mjs --target sdk --package ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NeuroverseOS/bevia-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NeuroverseOS/bevia-mcp/issues"
   }
 }

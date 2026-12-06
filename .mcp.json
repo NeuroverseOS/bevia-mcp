@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "bevia": { "command": "npx", "args": ["-y", "@bevia/mcp"] }
+  }
+}

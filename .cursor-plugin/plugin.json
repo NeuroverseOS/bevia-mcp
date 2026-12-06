@@ -1,0 +1,12 @@
+{
+  "name": "bevia",
+  "displayName": "Bevia",
+  "description": "Private AI memory from your own notes, documents and AI chats, kept on your computer. Answers cite their sources.",
+  "version": "0.1.3",
+  "author": { "name": "Bevia", "url": "https://bevia.co" },
+  "homepage": "https://bevia.co",
+  "repository": "https://github.com/NeuroverseOS/bevia-mcp",
+  "license": "MIT",
+  "logo": "logo.png",
+  "keywords": ["memory", "ai-memory", "personal-knowledge", "second-brain", "notes", "obsidian", "local-first", "privacy", "rag", "knowledge-base"]
+}

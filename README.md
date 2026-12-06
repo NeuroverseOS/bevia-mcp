@@ -1,7 +1,12 @@
 # @bevia/mcp
 
-Connect any AI app that speaks MCP to **Bevia on your computer**. Your AI asks your World and gets answers with
-sources. It never gets the whole World.
+Private AI memory from your own notes, documents and AI chats, kept on your computer. Connect any AI app that speaks
+MCP (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio and others) to **Bevia on your computer**: your AI asks
+your memory and gets context back with the source and date of every piece. It never gets the whole World.
+
+Bevia is a free desktop app (Mac and Windows). It reads what you point it at (folders, documents, an Obsidian vault,
+your AI chats) and keeps the meaning as a personal knowledge base, a local-first second brain, each piece linked to
+where it came from.
 
 You need the free Bevia app from [bevia.co](https://bevia.co), open on the same computer.
 
@@ -28,7 +33,7 @@ no code. Use this package for any other app.)
 
 ## Pair it once
 
-1. In Bevia, open **Settings → Out of Bevia → Connect an AI app**.
+1. In Bevia, open **Settings → Out of Bevia → Notes & AI apps** and open **Another app? Pair it with a one-time code**.
 2. Choose how long the key lasts (1, 7, 30 or 90 days) and what the app may do, then press **Show a code**.
 3. In your AI app, ask it to connect to Bevia. It calls `bevia_pair` and asks you for the **port** and **code** on the
    card.
@@ -45,19 +50,23 @@ The code works once. The key is saved in `~/.bevia/mcp.json`, readable only by y
 
 | Tool | What it does |
 |---|---|
+| `bevia_pair` | Connects this AI app to Bevia with the port and code Bevia shows. |
 | `bevia_ask` | Asks your World a question. Answers come with their sources. |
 | `bevia_brief` | A short brief before starting work on something. |
 | `bevia_check` | Does your record back up a claim, or push back? |
 | `bevia_coach` | One question worth answering next. |
 | `bevia_keep` | Keeps a note, or a chat, in your World. |
-| `bevia_status` | Is Bevia open, and how far has reading got? |
+| `bevia_status` | Is Bevia open, which World is it, and how far has reading got? |
 
 Bevia decides what each tool returns; this package only carries the messages.
 
 ## Good to know
 
 - It talks only to `127.0.0.1`, the Bevia app on your own computer. Nothing goes to a server of ours.
-- The key ends on the date you chose. Renew it, or turn it off, in **Settings → Keys**. When a key stops working, the
+- No account, no payment, no API key. By default, asking makes no AI call on Bevia's side: your AI app writes the
+  answer from what Bevia returns. Inside the app, Bevia reads with the AI you choose, a model on your computer or your
+  own key.
+- The key ends on the date you chose. Renew it, or turn it off, in **Settings → Out of Bevia → Keys**. When a key stops working, the
   package says so and offers `bevia_pair` again.
 - Each World pairs its own apps. If Bevia has a different World open, pair again from that World.
 

@@ -4,7 +4,7 @@
 // A stdio MCP server that passes every request to the Bevia app's own /mcp door on 127.0.0.1, with the key this
 // computer's Bevia gave it. Bevia owns the tools and what they answer; this file owns only the connection.
 //
-// Pairing: in Bevia, Settings → Out of Bevia → Connect an AI app → Show a code. Then either let the AI app call the
+// Pairing: in Bevia, Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code → Show a code. Then either let the AI app call the
 // `bevia_pair` tool with that port and code (every tool is listed from the start; until paired each answers with how to pair), or run
 // `npx @bevia/mcp pair <port> <code>` once in a terminal. The key is saved in ~/.bevia/mcp.json (BEVIA_MCP_HOME
 // overrides the folder). It talks only to 127.0.0.1. No dependencies.
@@ -15,11 +15,11 @@ import { join, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const NOT_OPEN = "Bevia isn't open on this computer, or isn't installed yet. Get the free Bevia app at https://bevia.co, open it, then ask again.";
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const HOME = process.env.BEVIA_MCP_HOME || join(homedir(), '.bevia');
 const STATE_FILE = join(HOME, 'mcp.json');
 const CALL_TIMEOUT_MS = 300_000;
-const PAIR_HOW = 'In Bevia, open Settings → Out of Bevia → Connect an AI app, choose how long the key lasts, and press Show a code. Then give me the port and the code.';
+const PAIR_HOW = 'In Bevia, open Settings → Out of Bevia → Notes & AI apps, open "Another app? Pair it with a one-time code", choose how long the key lasts, and press Show a code. Then give me the port and the code.';
 
 // ── saved pairing ────────────────────────────────────────────────────────────────────────────────────────────────
 function readState() {
@@ -79,10 +79,10 @@ async function post(port, path, body, key) {
 const PAIR_ERRORS = {
   code_mismatch: 'That code does not match. Check it, or press Show a code again for a fresh one.',
   code_expired: 'That code has expired. Press Show a code again in Bevia for a fresh one.',
-  no_active_code: 'Bevia is not waiting for a code right now. Press Show a code in Settings → Out of Bevia → Connect an AI app.',
-  reserved_kind: 'Use a code from Settings → Out of Bevia → Connect an AI app (a code from another card will not work here).',
+  no_active_code: 'Bevia is not waiting for a code right now. Press Show a code in Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code.',
+  reserved_kind: 'Use a code from Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code (a code from another card will not work here).',
 };
-/** Pair with a code from the Connect an AI app card. Returns { ok, message }. */
+/** Pair with a code from the one-time code card. Returns { ok, message }. */
 async function pair(portIn, codeIn, appName) {
   const port = Number(String(portIn ?? '').trim());
   const code = String(codeIn ?? '').trim();

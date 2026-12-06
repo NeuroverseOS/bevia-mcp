@@ -1,0 +1,86 @@
+{
+  "manifest_version": "0.3",
+  "name": "bevia",
+  "display_name": "Bevia",
+  "version": "0.1.3",
+  "description": "Ask your Bevia World, on your computer, and get answers with their sources.",
+  "long_description": "Bevia reads what you point it at (folders, an Obsidian vault, your AI chats, code) on your own computer and keeps the meaning, each piece linked to where it came from and when. This extension lets your AI app ask that World: answers come with their sources, and it never gets the whole World.\n\nYou need the free Bevia app from bevia.co, open on the same computer. Pair once: in Bevia, open Settings \u2192 Out of Bevia \u2192 Notes & AI apps \u2192 Another app? Pair it with a one-time code and press Show a code, then give your AI app the port and the code. It talks only to 127.0.0.1; nothing goes to a server of ours.",
+  "author": {
+    "name": "Bevia",
+    "url": "https://bevia.co"
+  },
+  "homepage": "https://bevia.co",
+  "documentation": "https://github.com/NeuroverseOS/bevia-mcp#readme",
+  "support": "https://github.com/NeuroverseOS/bevia-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NeuroverseOS/bevia-mcp"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/bevia-mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/bevia-mcp.mjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "bevia_pair",
+      "description": "Connect this AI app to Bevia on this computer, with the port and code Bevia shows."
+    },
+    {
+      "name": "bevia_status",
+      "description": "Is Bevia open, which World is it, and how far has reading got?"
+    },
+    {
+      "name": "bevia_ask",
+      "description": "Ask your World a question. Answers come with their sources."
+    },
+    {
+      "name": "bevia_brief",
+      "description": "A short brief before starting work on something."
+    },
+    {
+      "name": "bevia_check",
+      "description": "Does your record back up a claim, push back on it, or say nothing about it?"
+    },
+    {
+      "name": "bevia_coach",
+      "description": "One question worth answering next."
+    },
+    {
+      "name": "bevia_keep",
+      "description": "Keep a note, or a chat, in your World."
+    }
+  ],
+  "tools_generated": true,
+  "keywords": [
+    "memory",
+    "ai-memory",
+    "second-brain",
+    "notes",
+    "obsidian",
+    "local-first",
+    "privacy",
+    "knowledge-base",
+    "rag",
+    "sources"
+  ],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://bevia.co/privacy"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
