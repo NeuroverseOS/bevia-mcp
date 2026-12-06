@@ -10,6 +10,14 @@ where it came from.
 
 You need the free Bevia app from [bevia.co](https://bevia.co), open on the same computer.
 
+[![Bevia MCP server on Glama](https://glama.ai/mcp/servers/NeuroverseOS/bevia-mcp/badges/score.svg)](https://glama.ai/mcp/servers/NeuroverseOS/bevia-mcp)
+
+## Try it on Glama
+
+Bevia's listing on Glama, https://glama.ai/mcp/servers/NeuroverseOS/bevia-mcp, lets you browse its tools and quality
+score before you install anything, and test the server online with the
+[MCP Inspector](https://glama.ai/mcp/inspector). Answers need the Bevia app on your computer.
+
 ## Add it to your AI app
 
 Add an MCP server that runs:
