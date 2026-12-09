@@ -4,7 +4,7 @@
 // A stdio MCP server that passes every request to the Bevia app's own /mcp door on 127.0.0.1, with the key this
 // computer's Bevia gave it. Bevia owns the tools and what they answer; this file owns only the connection.
 //
-// Pairing: in Bevia, Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code → Show a code. Then either let the AI app call the
+// Pairing: in Bevia, Settings → Share your World → Your AI apps → Somewhere else → Another app: pair it with a one-time code → Show a code. Then either let the AI app call the
 // `bevia_pair` tool with that port and code (every tool is listed from the start; until paired each answers with how to pair), or run
 // `npx @bevia/mcp pair <port> <code>` once in a terminal. The key is saved in ~/.bevia/mcp.json (BEVIA_MCP_HOME
 // overrides the folder). It talks only to 127.0.0.1. No dependencies.
@@ -13,13 +13,14 @@ import { mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
 import { homedir, platform } from 'node:os';
 import { join, isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 const NOT_OPEN = "Bevia isn't open on this computer, or isn't installed yet. Get the free Bevia app at https://bevia.co, open it, then ask again.";
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 const HOME = process.env.BEVIA_MCP_HOME || join(homedir(), '.bevia');
 const STATE_FILE = join(HOME, 'mcp.json');
 const CALL_TIMEOUT_MS = 300_000;
-const PAIR_HOW = 'In Bevia, open Settings → Out of Bevia → Notes & AI apps, open "Another app? Pair it with a one-time code", choose how long the key lasts, and press Show a code. Then give me the port and the code.';
+const PAIR_HOW = 'In Bevia, open Settings → Share your World → Your AI apps, open Somewhere else → "Another app: pair it with a one-time code", choose how long the key lasts, and press Show a code. Then give me the port and the code.';
 
 // ── saved pairing ────────────────────────────────────────────────────────────────────────────────────────────────
 function readState() {
@@ -76,11 +77,30 @@ async function post(port, path, body, key) {
   } finally { clearTimeout(t); }
 }
 
+/** PROVE IT IS BEVIA before the key goes (the same check Bevia's Obsidian, Logseq and VS Code plugins
+ *  make). Another program could sit on Bevia's port and collect the key. So first the program on the port must answer a
+ *  fresh random value with an HMAC keyed by the key's digest, which only the Bevia that issued the key holds. Only a
+ *  digest of that digest crosses, never the key. Any other answer, or none, and the key stays here. */
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+async function engineProves(port, key) {
+  try {
+    const nonce = randomBytes(32).toString('hex');
+    const keyHash = sha256(key);
+    const res = await fetch(`http://127.0.0.1:${port}/prove?key=${sha256(keyHash)}&nonce=${nonce}`, { signal: AbortSignal.timeout(10_000) });
+    // 404: the program on the port says it never issued this key (it ended, or another World is open). Say so, as a
+    // dead key did before this check; the key itself still never left.
+    if (res.status === 404) return 'unknown';
+    const proof = res.status === 200 ? (await res.json())?.proof : null;
+    const want = createHmac('sha256', keyHash).update(`bevia-proof/v1:${nonce}`).digest('hex');
+    return typeof proof === 'string' && proof.length === want.length && proof === want ? 'yes' : 'no';
+  } catch { return 'no'; }
+}
+
 const PAIR_ERRORS = {
   code_mismatch: 'That code does not match. Check it, or press Show a code again for a fresh one.',
   code_expired: 'That code has expired. Press Show a code again in Bevia for a fresh one.',
-  no_active_code: 'Bevia is not waiting for a code right now. Press Show a code in Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code.',
-  reserved_kind: 'Use a code from Settings → Out of Bevia → Notes & AI apps → Another app? Pair it with a one-time code (a code from another card will not work here).',
+  no_active_code: 'Bevia is not waiting for a code right now. Press Show a code in Settings → Share your World → Your AI apps → Somewhere else → Another app: pair it with a one-time code.',
+  reserved_kind: 'Use a code from Settings → Share your World → Your AI apps → Somewhere else → Another app: pair it with a one-time code (a code from another card will not work here).',
 };
 /** Pair with a code from the one-time code card. Returns { ok, message }. */
 async function pair(portIn, codeIn, appName) {
@@ -131,7 +151,7 @@ const LOCAL_TOOLS = [
   },
   {
     name: 'bevia_status',
-    description: 'Is Bevia open, which World is it, and how far has reading got? Also says whether this AI app is paired.',
+    description: 'Check the connection: whether Bevia is open on this computer, which World is open, how far reading has got, and whether this AI app is paired. Use it when a Bevia tool fails or before your first call; it reads nothing from the record.',
     inputSchema: { type: 'object', properties: {} },
   },
 ];
@@ -141,31 +161,40 @@ const LOCAL_TOOLS = [
 // once paired, Bevia answers, and Bevia's own list (fuller descriptions) is what apps that do refresh receive.
 const STR = (description) => ({ type: 'string', description });
 const LIMIT = { type: 'number', description: 'How many understandings to return: about 8 by default, at most 20.' };
+// Each says when to use it and when another tool fits better, so an AI app picks the right one (founder 2026-12-08,
+// "Yes, fix them", on Glama's review: "an agent could easily misselect between ask and brief or check").
 const BEVIA_TOOLS = [
   {
     name: 'bevia_ask',
-    description: `What does my record say about this? Ask the person's record a question in plain words; Bevia returns the understandings that answer it, each with its source and date, and you write the answer. ${CITE}`,
-    inputSchema: { type: 'object', properties: { question: STR('The natural-language question.'), limit: LIMIT }, required: ['question'] },
+    description: `Answer a question about the person from their own record. Use it when they ask what they decided, said, planned or know about something ("What did I decide about the pricing page?"). Bevia finds what answers it by meaning across their conversations, documents and feeds, and returns those understandings, each with its source and date, plus what it could not find; you write the answer from them. Before starting a task, use bevia_brief instead; to test a statement or plan, use bevia_check. ${CITE}`,
+    inputSchema: { type: 'object', properties: { question: STR('The question, in plain words, as the person would ask it.'), limit: LIMIT }, required: ['question'] },
   },
   {
     name: 'bevia_brief',
-    description: `What should I know before starting work on this? Bevia returns what the person's record holds that bears on it, with sources. ${CITE}`,
-    inputSchema: { type: 'object', properties: { prompt: STR('What you are about to work on or discuss.'), limit: LIMIT }, required: ['prompt'] },
+    description: `Get background from the person's record before you start working on something for them ("Brief me before we work on the pricing page"). Describe the work in a full sentence (subject, people, project); Bevia returns the understandings that bear on it, each with its source and date, and any disagreement the record already holds. It answers no question: for a direct question use bevia_ask; to test a statement or plan use bevia_check. ${CITE}`,
+    inputSchema: { type: 'object', properties: { prompt: STR('What you are about to work on, in a full sentence: the subject, the people, the project.'), limit: LIMIT }, required: ['prompt'] },
   },
   {
     name: 'bevia_check',
-    description: `Does my record back this up, push back on it, or say nothing about it? ${CITE}`,
-    inputSchema: { type: 'object', properties: { claim: STR('The claim, plan or reasoning to check.'), limit: LIMIT }, required: ['claim'] },
+    description: `Test a claim, plan or piece of reasoning against the person's record ("Check this plan against what I've actually said"). State it in a full sentence; Bevia returns the related evidence, each with its source and date, and the disagreements the record already holds. Bevia does not judge it: you decide whether the evidence supports it, contradicts it, or is not enough to tell. For an open question use bevia_ask; for background before a task use bevia_brief. ${CITE}`,
+    inputSchema: { type: 'object', properties: { claim: STR('The claim, plan or reasoning to test, in a full sentence: who or what it is about, what it says, and any time or scope.'), limit: LIMIT }, required: ['claim'] },
   },
   {
     name: 'bevia_coach',
-    description: `What is the one question worth answering next? Pass what the person said, verbatim. ${CITE}`,
-    inputSchema: { type: 'object', properties: { message: STR('What the person said, verbatim.') }, required: ['message'] },
+    description: `A thinking partner drawing on the person's record, for when they are working something through and want to be challenged, not answered ("Coach me on getting a second person approved"). Pass what they said, word for word; Coach replies with a short line and one question worth answering next, and, when they want advice, two or three options with the understandings each rests on. It advises and never decides; its words are Bevia's, never the person's. Uses the person's AI once per turn, within their own limit. For facts from the record use bevia_ask. ${CITE}`,
+    inputSchema: { type: 'object', properties: { message: STR('What the person said, word for word.') }, required: ['message'] },
   },
   {
     name: 'bevia_keep',
-    description: 'Can you keep this in my record? Hand Bevia one entry (text) or the turns of this conversation to remember.',
-    inputSchema: { type: 'object', properties: { text: STR('One entry to remember.'), thread_id: STR('Stable id for this conversation (optional).'), source_platform: STR("Where this came from: your app's own name.") } },
+    description: 'Save something into the person\'s record when they ask you to remember it ("Keep this"), or to keep this conversation. Pass `text` for one note, or `conversation` for turns with who said each; use the same `thread_id` to add to one conversation later. Words are kept as said and credited to whoever said them: the person\'s as theirs, an AI\'s as that AI\'s. Bevia reads it like any chat, and it can then be found with bevia_ask. Returns how many entries were kept and the thread they were kept under. It only adds: it never changes or removes anything already in the record.',
+    inputSchema: { type: 'object', properties: {
+      text: STR('One note to keep (or use conversation).'),
+      source_url: STR('The web page this was taken from (http or https only), kept as its link (optional).'),
+      source_title: STR("That page's title (optional)."),
+      conversation: { type: 'array', description: 'Turns of a conversation to keep, in order (or use text).', items: { type: 'object', properties: { speaker: STR("Who said it: 'user' for the person, or the AI's name."), text: STR('What they said.'), emitted_at: STR('When it was said, as an ISO timestamp (optional).') }, required: ['text'] } },
+      thread_id: STR('A stable id for this conversation, so later keeps join it (optional; one is made if absent).'),
+      source_platform: STR("Where this came from: your app's own name."),
+    } },
   },
 ];
 const ALL_TOOLS = [...LOCAL_TOOLS, ...BEVIA_TOOLS];
@@ -194,6 +223,10 @@ async function forward(msg) {
   if (!state || keyRejected) return { unpaired: true };
   const port = await reach(state);
   if (!port) return { down: true };
+  // The key is sent only to a program that proves it is the Bevia that issued it.
+  const proved = await engineProves(port, state.key);
+  if (proved === 'unknown') { keyRejected = true; send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' }); return { unpaired: true }; }
+  if (proved !== 'yes') { log(`the program on port ${port} could not prove it is Bevia; the key was not sent`); return { down: true }; }
   try {
     const r = await post(port, '/mcp', msg, state.key);
     // 401 only: the key itself is dead. A refusal for this key (a tool it may not use) comes back as a tool reply.

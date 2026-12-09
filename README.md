@@ -41,7 +41,7 @@ no code. Use this package for any other app.)
 
 ## Pair it once
 
-1. In Bevia, open **Settings → Out of Bevia → Notes & AI apps** and open **Another app? Pair it with a one-time code**.
+1. In Bevia, open **Settings → Share your World → Your AI apps** and open **Somewhere else → Another app: pair it with a one-time code**.
 2. Choose how long the key lasts (1, 7, 30 or 90 days) and what the app may do, then press **Show a code**.
 3. In your AI app, ask it to connect to Bevia. It calls `bevia_pair` and asks you for the **port** and **code** on the
    card.
@@ -71,10 +71,12 @@ Bevia decides what each tool returns; this package only carries the messages.
 ## Good to know
 
 - It talks only to `127.0.0.1`, the Bevia app on your own computer. Nothing goes to a server of ours.
+- Before it sends its key, the program on Bevia's port has to prove it is the Bevia that gave the key (it answers a
+  fresh random value that only that Bevia can answer). Another program sitting on the port gets nothing.
 - No account, no payment, no API key. By default, asking makes no AI call on Bevia's side: your AI app writes the
   answer from what Bevia returns. Inside the app, Bevia reads with the AI you choose, a model on your computer or your
   own key.
-- The key ends on the date you chose. Renew it, or turn it off, in **Settings → Out of Bevia → Keys**. When a key stops working, the
+- The key ends on the date you chose. Renew it, or turn it off, in **Settings → Share your World → Keys**. When a key stops working, the
   package says so and offers `bevia_pair` again.
 - Each World pairs its own apps. If Bevia has a different World open, pair again from that World.
 

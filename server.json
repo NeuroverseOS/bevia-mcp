@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://www.bevia.co",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@bevia/mcp",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "transport": {
         "type": "stdio"
       }
