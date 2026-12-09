@@ -1,0 +1,14 @@
+{
+  "name": "bevia",
+  "owner": { "name": "Bevia", "url": "https://bevia.co" },
+  "metadata": { "description": "Bevia: private AI memory from your own notes, documents and AI chats, on your computer." },
+  "plugins": [
+    {
+      "name": "bevia",
+      "source": "./",
+      "description": "Ask your own record what you decided, said or know, with every answer citing its source and date. Needs the free Bevia app on the same computer.",
+      "category": "productivity",
+      "homepage": "https://bevia.co"
+    }
+  ]
+}

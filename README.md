@@ -39,6 +39,12 @@ For example, in an app that uses an `mcpServers` config file:
 (Some AI apps, like Claude Desktop, Cursor and LM Studio, can be connected from inside Bevia with one button, with
 no code. Use this package for any other app.)
 
+In Claude Code, install it as a plugin:
+
+```
+/plugin install bevia --marketplace NeuroverseOS/bevia-mcp
+```
+
 ## Pair it once
 
 1. In Bevia, open **Settings → Share your World → Your AI apps** and open **Somewhere else → Another app: pair it with a one-time code**.
