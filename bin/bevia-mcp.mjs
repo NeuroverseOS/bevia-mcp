@@ -16,7 +16,7 @@ import { createInterface } from 'node:readline';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 const NOT_OPEN = "Bevia isn't open on this computer, or isn't installed yet. Get the free Bevia app at https://bevia.co, open it, then ask again.";
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 const HOME = process.env.BEVIA_MCP_HOME || join(homedir(), '.bevia');
 const STATE_FILE = join(HOME, 'mcp.json');
 const CALL_TIMEOUT_MS = 300_000;
@@ -146,12 +146,12 @@ const CITE = 'Bevia answers from the person\'s own record: cite the source and d
 const LOCAL_TOOLS = [
   {
     name: 'bevia_pair',
-    description: `Connect this AI app to Bevia on this computer. ${PAIR_HOW} Call this with the port and code the person reads you.`,
-    inputSchema: { type: 'object', properties: { port: { type: 'string', description: 'The port number shown on the card' }, code: { type: 'string', description: 'The code shown on the card' } }, required: ['port', 'code'] },
+    description: `Connect this AI app to Bevia on this computer, once. Use it when another Bevia tool says this app is not paired, or its key no longer works. ${PAIR_HOW} Call this with the port and code the person reads you. Returns one line: paired, or why Bevia refused the code. It reads nothing from the record; to see whether Bevia is open and paired, use bevia_status.`,
+    inputSchema: { type: 'object', properties: { port: { type: 'string', description: 'The port number Bevia shows on the pairing card, digits only (for example 55641).' }, code: { type: 'string', description: 'The one-time code Bevia shows on the same card, exactly as shown. It works once.' } }, required: ['port', 'code'] },
   },
   {
     name: 'bevia_status',
-    description: 'Check the connection: whether Bevia is open on this computer, which World is open, how far reading has got, and whether this AI app is paired. Use it when a Bevia tool fails or before your first call; it reads nothing from the record.',
+    description: 'Check the connection: whether Bevia is open on this computer, which World is open, how far reading has got, and whether this AI app is paired. Use it when a Bevia tool fails or before your first call. Returns a short plain-text report of those four things and, when something is wrong, the one step that fixes it. It reads nothing from the record: for anything about the person use bevia_ask, bevia_brief or bevia_check.',
     inputSchema: { type: 'object', properties: {} },
   },
 ];
@@ -186,14 +186,14 @@ const BEVIA_TOOLS = [
   },
   {
     name: 'bevia_keep',
-    description: 'Save something into the person\'s record when they ask you to remember it ("Keep this"), or to keep this conversation. Pass `text` for one note, or `conversation` for turns with who said each; use the same `thread_id` to add to one conversation later. Words are kept as said and credited to whoever said them: the person\'s as theirs, an AI\'s as that AI\'s. Bevia reads it like any chat, and it can then be found with bevia_ask. Returns how many entries were kept and the thread they were kept under. It only adds: it never changes or removes anything already in the record.',
+    description: 'Save something into the person\'s record when they ask you to remember it ("Keep this"), or to keep this conversation. Pass `text` for one note, or `conversation` for turns with who said each; use the same `thread_id` to add to one conversation later. Words are kept as said and credited to whoever said them: the person\'s as theirs, an AI\'s as that AI\'s. Bevia reads it like any chat, and it can then be found with bevia_ask. Returns how many entries were kept and the thread they were kept under. It only adds: it never changes or removes anything already in the record. Pass either text or conversation, not both. To look something up, use bevia_ask instead.',
     inputSchema: { type: 'object', properties: {
       text: STR('One note to keep (or use conversation).'),
       source_url: STR('The web page this was taken from (http or https only), kept as its link (optional).'),
       source_title: STR("That page's title (optional)."),
       conversation: { type: 'array', description: 'Turns of a conversation to keep, in order (or use text).', items: { type: 'object', properties: { speaker: STR("Who said it: 'user' for the person, or the AI's name."), text: STR('What they said.'), emitted_at: STR('When it was said, as an ISO timestamp (optional).') }, required: ['text'] } },
       thread_id: STR('A stable id for this conversation, so later keeps join it (optional; one is made if absent).'),
-      source_platform: STR("Where this came from: your app's own name."),
+      source_platform: STR("Where this came from: your app's own name, for example 'Claude Desktop' (optional)."),
     } },
   },
 ];

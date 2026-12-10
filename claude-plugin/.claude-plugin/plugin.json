@@ -1,6 +1,6 @@
 {
   "name": "bevia",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Private AI memory from your own notes, documents and AI chats, kept on your computer. Claude asks it what you decided, said or know, and every answer cites its source and date.",
   "author": {
     "name": "Bevia",
@@ -27,7 +27,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@bevia/mcp@0.1.4"
+        "@bevia/mcp@0.1.5"
       ]
     }
   }

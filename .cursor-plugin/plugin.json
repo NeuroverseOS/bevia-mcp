@@ -2,7 +2,7 @@
   "name": "bevia",
   "displayName": "Bevia",
   "description": "Private AI memory from your own notes, documents and AI chats, kept on your computer. Answers cite their sources.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": { "name": "Bevia", "url": "https://bevia.co" },
   "homepage": "https://bevia.co",
   "repository": "https://github.com/NeuroverseOS/bevia-mcp",

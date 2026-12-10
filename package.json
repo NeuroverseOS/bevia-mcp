@@ -1,6 +1,6 @@
 {
   "name": "@bevia/mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "mcpName": "co.bevia/bevia",
   "description": "Private AI memory for any MCP app: your AI asks the free Bevia app on your computer and gets answers that cite your own notes, documents and AI chats.",
   "type": "module",

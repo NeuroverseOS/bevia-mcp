@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "bevia",
   "display_name": "Bevia",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Ask your Bevia World, on your computer, and get answers with their sources.",
   "long_description": "Bevia reads what you point it at (folders, an Obsidian vault, your AI chats, code) on your own computer and keeps the meaning, each piece linked to where it came from and when. This extension lets your AI app ask that World: answers come with their sources, and it never gets the whole World.\n\nYou need the free Bevia app from bevia.co, open on the same computer. Pair once: in Bevia, open Settings \u2192 Share your World \u2192 Your AI apps \u2192 Somewhere else \u2192 Another app: pair it with a one-time code and press Show a code, then give your AI app the port and the code. It talks only to 127.0.0.1; nothing goes to a server of ours.",
   "author": {
