@@ -1,0 +1,24 @@
+version: "1.0.0"
+title: "Check it against my record"
+description: "See whether your own notes, documents and AI chats back up a claim, or push back, with sources."
+instructions: |
+  Check this claim against my own record in Bevia: "{{ claim }}".
+
+  Call bevia_check with the claim. Report in plain words whether my record backs it up, pushes back, or says nothing about it, with the source and date of each piece.
+  My record is a reminder, never a rule: report what it shows, and do not tell me what I must do.
+  If a Bevia tool says it is not connected or its key no longer works, ask me for the port and the one-time code Bevia shows (in Bevia: Settings → Share your World → Your AI apps → Somewhere else → Show a code), then call bevia_pair with them and try again. Never guess a port or a code.
+prompt: "Does my record back this up: {{ claim }}"
+parameters:
+  - key: claim
+    input_type: string
+    requirement: required
+    description: "The claim to check"
+extensions:
+  - type: stdio
+    name: bevia
+    cmd: npx
+    args:
+      - -y
+      - "@bevia/mcp"
+    timeout: 300
+    description: "Bevia: your own notes, documents and AI chats, kept on your computer, with sources."

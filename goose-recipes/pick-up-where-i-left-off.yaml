@@ -1,0 +1,27 @@
+version: "1.0.0"
+title: "Pick up where I left off"
+description: "Start your day from your own record: what you were working on, what is open, and one question worth answering next."
+instructions: |
+  Help me pick up where I left off on "{{ focus }}", using Bevia, which holds my own notes, documents and AI chats with their sources and dates.
+
+  1. Call bevia_brief for "{{ focus }}". In a few short lines, say what I was last working on, what is still open, and the date and source of each point.
+  2. Call bevia_coach for "{{ focus }}" and give me the one question it returns, as a question I can answer or skip.
+  3. Ask me what I want to do first.
+  If Bevia finds nothing, say so plainly. Never make up what I was doing.
+  If a Bevia tool says it is not connected or its key no longer works, ask me for the port and the one-time code Bevia shows (in Bevia: Settings → Share your World → Your AI apps → Somewhere else → Show a code), then call bevia_pair with them and try again. Never guess a port or a code.
+prompt: "Where did I leave off on {{ focus }}?"
+parameters:
+  - key: focus
+    input_type: string
+    requirement: optional
+    default: "my work"
+    description: "A project or area, or leave as is for everything"
+extensions:
+  - type: stdio
+    name: bevia
+    cmd: npx
+    args:
+      - -y
+      - "@bevia/mcp"
+    timeout: 300
+    description: "Bevia: your own notes, documents and AI chats, kept on your computer, with sources."

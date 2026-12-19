@@ -1,0 +1,30 @@
+version: "1.0.0"
+title: "What did I decide?"
+description: "Ask your own record what you decided about something, and when, with the source of every point."
+instructions: |
+  Find what I decided about "{{ topic }}" ({{ when }}), using Bevia, which holds my own notes, documents and AI chats with their sources and dates.
+
+  Call bevia_ask with the question. If the answer leads somewhere, you may call bevia_explore or bevia_ask again, one request at a time, until you can answer.
+  Answer first, in plain words: each decision, its date, and where it came from. Put the sources after the answer.
+  If my record shows no decision, say "I found no decision about this" and what you searched. Never fill a gap with a guess, and never say I decided something the record only shows me considering.
+  If a Bevia tool says it is not connected or its key no longer works, ask me for the port and the one-time code Bevia shows (in Bevia: Settings → Share your World → Your AI apps → Somewhere else → Show a code), then call bevia_pair with them and try again. Never guess a port or a code.
+prompt: "What did I decide about {{ topic }} ({{ when }})?"
+parameters:
+  - key: topic
+    input_type: string
+    requirement: required
+    description: "What the decision was about"
+  - key: when
+    input_type: string
+    requirement: optional
+    default: "last week"
+    description: "When, in your own words (for example: last week, in November, any time)"
+extensions:
+  - type: stdio
+    name: bevia
+    cmd: npx
+    args:
+      - -y
+      - "@bevia/mcp"
+    timeout: 300
+    description: "Bevia: your own notes, documents and AI chats, kept on your computer, with sources."

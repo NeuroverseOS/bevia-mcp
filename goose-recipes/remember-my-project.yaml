@@ -1,0 +1,27 @@
+version: "1.0.0"
+title: "Remember my project across sessions"
+description: "Start work on a project with what you already worked out in Bevia, and keep today's decisions there for next time."
+instructions: |
+  You are working with me on the project "{{ project }}". Bevia holds my own notes, documents and AI chats, each piece with its source and date.
+
+  1. Before anything else, call bevia_brief for "{{ project }}". Tell me in a few short lines what was decided, what is still open, and where each point came from (its source and date). If Bevia finds nothing about it, say so plainly and do not make anything up.
+  2. Then help me with the work.
+  3. When I make a decision, or when we finish, offer to save it. Only when I say yes, call bevia_keep with the decision in my own words and why, so my next session can find it.
+
+  Only what Bevia returns is about me or my work; anything else you add is general knowledge, and you say so.
+  If a Bevia tool says it is not connected or its key no longer works, ask me for the port and the one-time code Bevia shows (in Bevia: Settings → Share your World → Your AI apps → Somewhere else → Show a code), then call bevia_pair with them and try again. Never guess a port or a code.
+prompt: "Brief me on {{ project }} from Bevia, then let's continue."
+parameters:
+  - key: project
+    input_type: string
+    requirement: required
+    description: "The project to pick up, in your own words"
+extensions:
+  - type: stdio
+    name: bevia
+    cmd: npx
+    args:
+      - -y
+      - "@bevia/mcp"
+    timeout: 300
+    description: "Bevia: your own notes, documents and AI chats, kept on your computer, with sources."

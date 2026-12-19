@@ -1,0 +1,23 @@
+version: "1.0.0"
+title: "Keep this decision"
+description: "Save a decision into your own Bevia World, dated and in your words, so any AI app you connect can find it later."
+instructions: |
+  Save this decision into my Bevia World: "{{ decision }}".
+
+  Call bevia_keep with the decision exactly as I wrote it. Do not add reasons or details I did not give. Then tell me in one line that it was saved, or why it was not.
+  If a Bevia tool says it is not connected or its key no longer works, ask me for the port and the one-time code Bevia shows (in Bevia: Settings → Share your World → Your AI apps → Somewhere else → Show a code), then call bevia_pair with them and try again. Never guess a port or a code.
+prompt: "Keep this decision in my World: {{ decision }}"
+parameters:
+  - key: decision
+    input_type: string
+    requirement: required
+    description: "The decision, in your own words, and why if you like"
+extensions:
+  - type: stdio
+    name: bevia
+    cmd: npx
+    args:
+      - -y
+      - "@bevia/mcp"
+    timeout: 300
+    description: "Bevia: your own notes, documents and AI chats, kept on your computer, with sources."
