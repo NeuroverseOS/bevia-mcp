@@ -10,6 +10,8 @@ where it came from.
 
 You need the free Bevia app from [bevia.co](https://bevia.co), open on the same computer.
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-neuroverseos-bevia-mcp-e7129820/badge.svg)](https://www.tensorblock.co/mcp/servers/github-neuroverseos-bevia-mcp-e7129820)
+
 [![Bevia MCP server on Glama](https://glama.ai/mcp/servers/NeuroverseOS/bevia-mcp/badges/score.svg)](https://glama.ai/mcp/servers/NeuroverseOS/bevia-mcp)
 
 ## Try it on Glama
